@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+  <rect width="960" height="720" fill="#1E293B"/>
+  <polygon points="130,310 480,190 830,310 830,550 130,550" fill="#0F172A" stroke="#94A3B8" stroke-width="3"/>
+  <g stroke="#F59E0B" stroke-width="3">
+    <line x1="130" y1="310" x2="830" y2="310"/>
+    <rect x="250" y="360" width="140" height="190" fill="#1E293B"/>
+    <rect x="410" y="360" width="140" height="190" fill="#1E293B"/>
+    <rect x="570" y="360" width="140" height="190" fill="#1E293B"/>
+  </g>
+  <rect x="90" y="550" width="780" height="10" fill="#F59E0B"/>
+  <text x="480" y="630" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Agro Logistics Warehouse — Himatnagar</text>
+  <text x="480" y="662" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" fill="#FCD34D">PLACEHOLDER PHOTO (GODOWN) — Replace via Admin Panel</text>
+</svg>

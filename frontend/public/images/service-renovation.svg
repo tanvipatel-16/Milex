@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#0F172A"/>
+  <rect x="30" y="30" width="900" height="580" rx="16" fill="#1E293B" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#F59E0B" stroke-width="4" fill="none" stroke-linejoin="round">
+    <rect x="240" y="210" width="210" height="220" stroke-dasharray="10 8" stroke="#94A3B8"/>
+    <rect x="510" y="210" width="210" height="220" fill="#F59E0B" fill-opacity="0.12"/>
+    <path d="M460 320 H500 M488 304 L504 320 L488 336"/>
+    <rect x="550" y="255" width="55" height="50"/>
+    <rect x="625" y="255" width="55" height="50"/>
+    <rect x="580" y="340" width="70" height="90" fill="#0F172A"/>
+  </g>
+  <text x="480" y="510" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700" fill="#F8FAFC">Renovation</text>
+  <text x="480" y="546" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" fill="#FCD34D">PLACEHOLDER PHOTO — Replace with real before/after renovation photo</text>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#334155"/></linearGradient></defs>
+  <rect width="960" height="720" fill="url(#sky)"/>
+  <rect x="170" y="250" width="620" height="310" fill="#0F172A" stroke="#F59E0B" stroke-width="3"/>
+  <rect x="210" y="190" width="380" height="60" fill="#1E293B" stroke="#94A3B8" stroke-width="2"/>
+  <g fill="#F59E0B" fill-opacity="0.35">
+    <rect x="220" y="300" width="100" height="70" rx="4"/>
+    <rect x="355" y="300" width="100" height="70" rx="4"/>
+    <rect x="520" y="300" width="220" height="120" rx="4"/>
+    <rect x="220" y="420" width="100" height="140" rx="2"/>
+  </g>
+  <rect x="100" y="560" width="760" height="10" fill="#F59E0B"/>
+  <text x="480" y="630" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">3BHK Turnkey Residence — Gota, Ahmedabad</text>
+  <text x="480" y="662" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" fill="#FCD34D">PLACEHOLDER PHOTO (HOUSE) — Replace via Admin Panel</text>
+</svg>

@@ -1,0 +1,13 @@
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/milex_test';
+process.env.JWT_SECRET = 'test_jwt_secret_key_for_unit_tests_only_1234567890';
+process.env.CSRF_SECRET = 'test_csrf_secret_key_for_unit_tests_only_0987654321';
+process.env.FRONTEND_URL = 'http://localhost:5173';
+process.env.COOKIE_SECURE = 'false';
+process.env.COOKIE_SAMESITE = 'lax';
+process.env.ENFORCE_HTTPS = 'false';
+process.env.INQUIRY_RATE_LIMIT_MAX = '5';
+process.env.LOGIN_RATE_LIMIT_MAX = '20';
+process.env.ACCOUNT_LOCK_MAX_ATTEMPTS = '5';
+process.env.ACCOUNT_LOCK_DURATION_MINUTES = '15';
+process.env.UPLOAD_DIR = 'uploads-test';

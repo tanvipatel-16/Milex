@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640">
+  <rect width="960" height="640" fill="#0F172A"/>
+  <rect x="30" y="30" width="900" height="580" rx="16" fill="#1E293B" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="2"/>
+  <g stroke="#F59E0B" stroke-width="4" fill="none">
+    <rect x="280" y="150" width="240" height="290" fill="#F59E0B" fill-opacity="0.08"/>
+    <rect x="520" y="210" width="160" height="230" fill="#94A3B8" fill-opacity="0.08"/>
+    <g fill="#F59E0B" fill-opacity="0.28" stroke-width="2">
+      <rect x="315" y="190" width="45" height="36"/>
+      <rect x="380" y="190" width="45" height="36"/>
+      <rect x="445" y="190" width="45" height="36"/>
+      <rect x="315" y="250" width="45" height="36"/>
+      <rect x="380" y="250" width="45" height="36"/>
+      <rect x="445" y="250" width="45" height="36"/>
+      <rect x="315" y="310" width="45" height="36"/>
+      <rect x="380" y="310" width="45" height="36"/>
+      <rect x="445" y="310" width="45" height="36"/>
+      <rect x="550" y="250" width="42" height="34"/>
+      <rect x="610" y="250" width="42" height="34"/>
+      <rect x="550" y="310" width="42" height="34"/>
+      <rect x="610" y="310" width="42" height="34"/>
+    </g>
+  </g>
+  <line x1="200" y1="440" x2="760" y2="440" stroke="#94A3B8" stroke-width="4"/>
+  <text x="480" y="510" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="700" fill="#F8FAFC">Commercial Building Construction</text>
+  <text x="480" y="546" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" fill="#FCD34D">PLACEHOLDER PHOTO — Replace with real commercial building photo</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+  <rect width="960" height="720" fill="#0F172A"/>
+  <rect x="240" y="130" width="480" height="420" fill="#1E293B" stroke="#F59E0B" stroke-width="3"/>
+  <g fill="#F59E0B" fill-opacity="0.32">
+    <rect x="280" y="170" width="85" height="60"/>
+    <rect x="385" y="170" width="85" height="60"/>
+    <rect x="490" y="170" width="85" height="60"/>
+    <rect x="595" y="170" width="85" height="60"/>
+    <rect x="280" y="255" width="85" height="60"/>
+    <rect x="385" y="255" width="85" height="60"/>
+    <rect x="490" y="255" width="85" height="60"/>
+    <rect x="595" y="255" width="85" height="60"/>
+    <rect x="280" y="340" width="85" height="60"/>
+    <rect x="385" y="340" width="85" height="60"/>
+    <rect x="490" y="340" width="85" height="60"/>
+    <rect x="595" y="340" width="85" height="60"/>
+  </g>
+  <rect x="280" y="435" width="400" height="115" fill="#0F172A" stroke="#94A3B8" stroke-width="2"/>
+  <rect x="100" y="550" width="760" height="10" fill="#F59E0B"/>
+  <text x="480" y="630" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Commercial Complex — Science City, Ahmedabad</text>
+  <text x="480" y="662" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" fill="#FCD34D">PLACEHOLDER PHOTO (COMMERCIAL) — Replace via Admin Panel</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720">
+  <rect width="960" height="720" fill="#0F172A"/>
+  <rect x="190" y="210" width="580" height="350" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+  <rect x="240" y="150" width="260" height="60" fill="#0F172A" stroke="#F59E0B" stroke-width="3"/>
+  <polygon points="150,210 480,100 810,210" fill="#F59E0B" fill-opacity="0.18" stroke="#F59E0B" stroke-width="3"/>
+  <g fill="#F59E0B" fill-opacity="0.32">
+    <rect x="245" y="260" width="110" height="80" rx="4"/>
+    <rect x="385" y="260" width="190" height="80" rx="4"/>
+    <rect x="605" y="260" width="110" height="80" rx="4"/>
+    <rect x="245" y="395" width="110" height="165" rx="2"/>
+    <rect x="405" y="395" width="200" height="90" rx="4"/>
+  </g>
+  <rect x="100" y="560" width="760" height="10" fill="#F59E0B"/>
+  <text x="480" y="630" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">Duplex Family Villa — Sargasan, Gandhinagar</text>
+  <text x="480" y="662" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="15" fill="#FCD34D">PLACEHOLDER PHOTO (HOUSE) — Replace via Admin Panel</text>
+</svg>
