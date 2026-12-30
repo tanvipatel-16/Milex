@@ -16,7 +16,7 @@ One small Node.js app that serves everything:
 | Part | File(s) |
 |---|---|
 | Public website (approved design) | `index.html`, `style.css`, `script.js`, `assets/logo.svg`, `assets/favicon.svg` |
-| Admin dashboard | `admin.html` (login → inquiries → status → project photos) |
+| Admin dashboard | `admin.html` (login → inquiries → status → project photos). Not linked anywhere on the public website — open it directly at `/admin.html` (e.g. `https://milex-construction.onrender.com/admin.html`) and bookmark it; do not share this link with customers. |
 | Server / API | `server.js` (Express) |
 | Database layer | `db.js` (PostgreSQL in production, in-memory for local preview) |
 | Admin auth | `auth.js` (scrypt password hash + signed HttpOnly session cookie) |
