@@ -19,6 +19,9 @@ function rateLimit(max, windowMs) {
     }
     list.push(now);
     hits.set(key, list);
+    if (hits.size > 10000) { // keep memory bounded under attack
+      hits.forEach(function (v, k) { if (!v.length || now - v[v.length - 1] >= windowMs) hits.delete(k); });
+    }
     next();
   };
 }
@@ -80,7 +83,16 @@ function createApp(store) {
     next();
   });
 
+  function sameOrigin(req) {
+    const origin = req.headers.origin;
+    if (!origin) return true; // non-browser clients; cookie is SameSite=Lax too
+    try { return new URL(origin).host === req.headers.host; } catch (e) { return false; }
+  }
+
   function requireAdmin(req, res, next) {
+    if (req.method !== 'GET' && !sameOrigin(req)) {
+      return res.status(403).json({ error: 'Request blocked.' });
+    }
     const cookies = parseCookies(req.headers.cookie);
     const session = verifySession(cookies[SESSION_COOKIE], sessionSecret);
     if (!session || session.user !== adminUser) {
@@ -91,7 +103,7 @@ function createApp(store) {
 
   // Project photo upload: auth first, then a larger JSON limit just for this
   // route (base64 photo). Everything else keeps the small 32kb limit below.
-  app.post('/api/admin/projects', requireAdmin, express.json({ limit: '7mb' }), async function (req, res) {
+  app.post('/api/admin/projects', rateLimit(30, 15 * 60 * 1000), requireAdmin, express.json({ limit: '7mb' }), async function (req, res) {
     const body = req.body || {};
     const title = clean(body.title, 120);
     const place = clean(body.place, 80);
@@ -118,8 +130,17 @@ function createApp(store) {
   app.use(express.json({ limit: '32kb' }));
 
   // ---- Public API -------------------------------------------------------
-  app.get('/api/health', function (req, res) {
-    res.json({ ok: true, db: db.kind });
+  app.get('/api/health', async function (req, res) {
+    let dbOk = true;
+    try {
+      await Promise.race([
+        db.ping(),
+        new Promise(function (_, reject) { setTimeout(function () { reject(new Error('timeout')); }, 3000); })
+      ]);
+    } catch (e) { dbOk = false; }
+    // Always 200: the public site must stay up even if the database blips;
+    // restarting would not fix Neon and would take the site down too.
+    res.json({ ok: true, db: db.kind, dbOk: dbOk });
   });
 
   app.post('/api/inquiries', rateLimit(5, 15 * 60 * 1000), async function (req, res) {
@@ -190,7 +211,8 @@ function createApp(store) {
   });
 
   app.post('/api/admin/logout', function (req, res) {
-    res.set('Set-Cookie', SESSION_COOKIE + '=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    const secure = isProd || req.secure ? '; Secure' : '';
+    res.set('Set-Cookie', SESSION_COOKIE + '=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' + secure);
     res.json({ ok: true });
   });
 
@@ -253,6 +275,13 @@ function createApp(store) {
   app.get('/', function (req, res) { res.sendFile(path.join(ROOT, 'index.html')); });
   app.use(function (req, res) { res.status(404).send('Not found'); });
 
+  // Last-resort error handler: generic message, never a stack trace.
+  app.use(function (err, req, res, next) {
+    console.error('[milex] unhandled error:', err && err.message);
+    if (res.headersSent) return next(err);
+    res.status(500).json({ error: 'Something went wrong. Please try again.' });
+  });
+
   app.locals.db = db;
   return app;
 }
@@ -260,16 +289,22 @@ function createApp(store) {
 if (require.main === module) {
   const app = createApp();
   const port = process.env.PORT || 3000;
-  app.locals.db.init()
-    .then(function () {
-      app.listen(port, function () {
-        console.log('[milex] listening on port ' + port + ' (db: ' + app.locals.db.kind + ')');
+  // Start listening first so the public website stays up even if the
+  // database is briefly unreachable; keep retrying init in the background.
+  app.listen(port, function () {
+    console.log('[milex] listening on port ' + port + ' (db: ' + app.locals.db.kind + ')');
+  });
+  (function initDb(attempt) {
+    app.locals.db.init()
+      .then(function () { console.log('[milex] database ready'); })
+      .catch(function (e) {
+        console.error('[milex] database init failed (attempt ' + attempt + '):', e.message);
+        setTimeout(function () { initDb(attempt + 1); }, Math.min(60000, 5000 * attempt));
       });
-    })
-    .catch(function (e) {
-      console.error('[milex] database init failed:', e.message);
-      process.exit(1);
-    });
+  })(1);
+  process.on('unhandledRejection', function (e) {
+    console.error('[milex] unhandled rejection:', e && e.message);
+  });
 }
 
 module.exports = { createApp };

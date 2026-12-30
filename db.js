@@ -13,6 +13,7 @@ function createMemoryStore() {
   return {
     kind: 'memory',
     async init() {},
+    async ping() { return true; },
     async addInquiry(data) {
       const row = Object.assign({ id: nextInquiryId++, status: 'New', created_at: new Date().toISOString() }, data);
       inquiries.unshift(row);
@@ -64,10 +65,19 @@ function createPostgresStore(connectionString) {
   const pool = new Pool({
     connectionString: connectionString,
     ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
-    max: 5
+    max: 5,
+    connectionTimeoutMillis: 10000,
+    idleTimeoutMillis: 30000,
+    query_timeout: 15000,
+    statement_timeout: 15000
+  });
+  // An idle-client error must never crash the website.
+  pool.on('error', function (err) {
+    console.error('[milex] database pool error:', err.message);
   });
   return {
     kind: 'postgres',
+    async ping() { await pool.query('SELECT 1'); return true; },
     async init() {
       await pool.query(
         'CREATE TABLE IF NOT EXISTS inquiries (' +

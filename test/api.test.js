@@ -149,3 +149,15 @@ test('projects: admin add -> public list -> delete', async function () {
   const after = await call('/api/projects');
   assert.strictEqual(after.data.projects.length, 0);
 });
+
+test('security: malformed cookie and cross-origin admin request do not crash', async function () {
+  const res = await fetch(base + '/api/admin/me', { headers: { Cookie: 'milex_admin=%E0%A4%A' } });
+  assert.strictEqual(res.status, 401);
+  const health = await fetch(base + '/api/health');
+  assert.strictEqual(health.status, 200);
+  const cross = await fetch(base + '/api/admin/projects/1', {
+    method: 'DELETE',
+    headers: { Cookie: cookie, Origin: 'https://evil.example.com' }
+  });
+  assert.strictEqual(cross.status, 403);
+});

@@ -10,7 +10,7 @@ function hashPassword(password) {
 }
 
 function verifyPassword(password, stored) {
-  if (!password || !stored) return false;
+  if (!password || !stored || String(password).length > 200) return false;
   const parts = String(stored).split('$');
   if (parts.length !== 3 || parts[0] !== 'scrypt') return false;
   try {
@@ -53,7 +53,10 @@ function parseCookies(header) {
   const out = {};
   String(header || '').split(';').forEach(function (part) {
     const i = part.indexOf('=');
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+    if (i > 0) {
+      try { out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim()); }
+      catch (e) { /* malformed cookie: ignore it, never crash */ }
+    }
   });
   return out;
 }
