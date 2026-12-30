@@ -14,7 +14,7 @@
 <body>
 <header class="topbar">
   <a class="brand" href="index.html"><img class="brand-logo" src="assets/logo.svg" alt="Milex Construction logo"><span class="brand-text">MILEX <span>ADMIN</span></span></a>
-  <nav class="nav"><a href="index.html">← Website</a><a href="#" id="logoutLink" hidden>Sign out</a></nav>
+  <nav class="nav admin-nav"><a href="index.html">← Website</a><a href="#" id="logoutLink" hidden>Sign out</a></nav>
 </header>
 
 <div class="admin-wrap" id="loginView">
@@ -50,16 +50,19 @@
 
   <h2 style="margin:44px 0 8px">Project photos</h2>
   <p class="note" style="margin:0 0 16px">Add a project with its place name and status, and choose a photo from your gallery. It appears in the Projects section of the website. Until real photos are added, the website keeps its clean placeholder slots.</p>
-  <form class="form" id="projectForm" style="border:0;padding:0;max-width:520px">
-    <label>Project name<input id="projTitle" placeholder="e.g. Godown, Gota" required></label>
-    <label>Place<input id="projPlace" placeholder="Ahmedabad, Gandhinagar, Himatnagar…"></label>
-    <label>Status
-      <select id="projStatus" class="status">
-        <option>Completed</option>
-        <option>Ongoing</option>
-      </select>
-    </label>
-    <label>Project photo
+  <form class="form project-form" id="projectForm">
+    <div class="pf-fields">
+      <label>Project name<input id="projTitle" placeholder="e.g. Godown, Gota" required></label>
+      <label>Place<input id="projPlace" placeholder="Ahmedabad, Gandhinagar, Himatnagar…"></label>
+      <label>Status
+        <select id="projStatus" class="status">
+          <option>Completed</option>
+          <option>Ongoing</option>
+        </select>
+      </label>
+      <label class="optional-link">Photo link (optional, sirf agar photo upload na ho)<input id="projImage" placeholder="https://…" inputmode="url"></label>
+    </div>
+    <label class="pf-photo">Project photo
       <span class="upload-box" id="uploadBox">
         <input id="projPhoto" type="file" accept="image/*" hidden>
         <img id="projPreview" alt="Chosen project photo preview" hidden>
@@ -67,9 +70,8 @@
         <span class="upload-hint">Phone ya computer se photo chunein — size apne aap chhota ho jayega.</span>
       </span>
     </label>
-    <label class="optional-link">Photo link (optional, sirf agar photo upload na ho)<input id="projImage" placeholder="https://…" inputmode="url"></label>
-    <button class="btn btn-primary" type="submit">Add project</button>
-    <p class="form-msg" id="projMsg" role="status"></p>
+    <button class="btn btn-primary btn-full pf-submit" type="submit">Add project</button>
+    <p class="form-msg pf-msg" id="projMsg" role="status"></p>
   </form>
   <div class="table-wrap" style="margin-top:20px">
     <table>

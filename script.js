@@ -90,10 +90,10 @@ function renderAdmin() {
         var options = STATUSES.map(function (s) {
           return '<option' + (s === r.status ? ' selected' : '') + '>' + esc(s) + '</option>';
         }).join('');
-        return '<tr><td><strong>' + esc(r.name) + '</strong></td>'
-          + '<td><a href="tel:' + esc(String(r.phone).replace(/\s/g, '')) + '">' + esc(r.phone) + '</a></td>'
-          + '<td>' + esc(r.build) + '</td><td>' + esc(r.place || '—') + '</td><td>' + esc(date) + '</td>'
-          + '<td><span class="' + badgeClass(r.status) + '">' + esc(r.status) + '</span> '
+        return '<tr><td data-label="Name"><strong>' + esc(r.name) + '</strong></td>'
+          + '<td data-label="Phone"><a href="tel:' + esc(String(r.phone).replace(/\s/g, '')) + '">' + esc(r.phone) + '</a></td>'
+          + '<td data-label="What to build">' + esc(r.build) + '</td><td data-label="Place">' + esc(r.place || '—') + '</td><td data-label="Date">' + esc(date) + '</td>'
+          + '<td data-label="Status"><span class="' + badgeClass(r.status) + '">' + esc(r.status) + '</span> '
           + '<select class="status" data-inquiry="' + r.id + '" aria-label="Change status">' + options + '</select></td></tr>';
       }).join('');
     }
@@ -116,9 +116,9 @@ function renderProjectsAdmin() {
     if (!body) return;
     body.innerHTML = list.length ? list.map(function (p) {
       var thumb = p.image_url ? '<img class="proj-thumb" src="' + esc(p.image_url) + '" alt="">' : '—';
-      return '<tr><td>' + thumb + '</td><td><strong>' + esc(p.title) + '</strong></td><td>' + esc(p.place || '—') + '</td>'
-        + '<td><span class="badge">' + esc(p.status) + '</span></td>'
-        + '<td><button class="btn btn-primary btn-small" data-delete-project="' + p.id + '">Delete</button></td></tr>';
+      return '<tr><td data-label="Photo">' + thumb + '</td><td data-label="Project"><strong>' + esc(p.title) + '</strong></td><td data-label="Place">' + esc(p.place || '—') + '</td>'
+        + '<td data-label="Status"><span class="badge">' + esc(p.status) + '</span></td>'
+        + '<td data-label=""><button class="btn btn-primary btn-small" data-delete-project="' + p.id + '">Delete</button></td></tr>';
     }).join('') : '<tr><td colspan="5" class="admin-empty">No projects added yet — the website shows placeholder slots.</td></tr>';
   }).catch(function () {});
 }
