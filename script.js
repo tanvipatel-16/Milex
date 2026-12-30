@@ -115,10 +115,11 @@ function renderProjectsAdmin() {
     var body = document.getElementById('projBody');
     if (!body) return;
     body.innerHTML = list.length ? list.map(function (p) {
-      return '<tr><td><strong>' + esc(p.title) + '</strong></td><td>' + esc(p.place || '—') + '</td>'
+      var thumb = p.image_url ? '<img class="proj-thumb" src="' + esc(p.image_url) + '" alt="">' : '—';
+      return '<tr><td>' + thumb + '</td><td><strong>' + esc(p.title) + '</strong></td><td>' + esc(p.place || '—') + '</td>'
         + '<td><span class="badge">' + esc(p.status) + '</span></td>'
         + '<td><button class="btn btn-primary btn-small" data-delete-project="' + p.id + '">Delete</button></td></tr>';
-    }).join('') : '<tr><td colspan="4" class="admin-empty">No projects added yet — the website shows placeholder slots.</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="admin-empty">No projects added yet — the website shows placeholder slots.</td></tr>';
   }).catch(function () {});
 }
 
@@ -169,26 +170,75 @@ if (loginForm) {
     });
   });
 
+  // Gallery photo: preview at once, shrink on the phone/computer itself
+  // (max 1600px wide, JPEG) so uploads stay light and fast.
+  var chosenPhoto = '';
+  var photoInput = document.getElementById('projPhoto');
+  var photoPreview = document.getElementById('projPreview');
+  var uploadText = document.getElementById('uploadText');
+  document.getElementById('uploadBox').addEventListener('click', function () { photoInput.click(); });
+  photoInput.addEventListener('change', function () {
+    var file = photoInput.files && photoInput.files[0];
+    var msg = document.getElementById('projMsg');
+    if (!file) return;
+    if (!/^image\//.test(file.type)) {
+      msg.style.color = '#b3261e';
+      msg.textContent = 'Please choose a photo (JPG or PNG).';
+      return;
+    }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      chosenPhoto = canvas.toDataURL('image/jpeg', 0.82);
+      photoPreview.src = chosenPhoto;
+      photoPreview.hidden = false;
+      uploadText.textContent = 'Photo chosen — tap to change';
+      msg.style.color = '';
+      msg.textContent = '';
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () {
+      msg.style.color = '#b3261e';
+      msg.textContent = 'That photo could not be opened here. Please choose a JPG photo from your gallery.';
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+
   document.getElementById('projectForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var msg = document.getElementById('projMsg');
+    var btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    msg.style.color = '';
+    msg.textContent = chosenPhoto ? 'Photo upload ho rahi hai…' : 'Saving…';
     api('/api/admin/projects', {
       method: 'POST',
       body: JSON.stringify({
         title: document.getElementById('projTitle').value.trim(),
         place: document.getElementById('projPlace').value.trim(),
         status: document.getElementById('projStatus').value,
-        image_url: document.getElementById('projImage').value.trim()
+        image_url: document.getElementById('projImage').value.trim(),
+        photo_data: chosenPhoto
       })
     }).then(function () {
       e.target.reset();
+      chosenPhoto = '';
+      photoPreview.hidden = true;
+      photoPreview.removeAttribute('src');
+      uploadText.textContent = '📷 Choose photo from gallery';
       msg.style.color = '';
-      msg.textContent = 'Project added — it is now on the website.';
+      msg.textContent = 'Project added — photo is now on the website.';
       renderProjectsAdmin();
     }).catch(function (err) {
       msg.style.color = '#b3261e';
       msg.textContent = err.message;
-    });
+    }).finally(function () { btn.disabled = false; });
   });
 
   document.getElementById('projBody').addEventListener('click', function (e) {

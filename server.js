@@ -27,6 +27,25 @@ function clean(value, max) {
   return String(value == null ? '' : value).trim().slice(0, max);
 }
 
+
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB after client-side compression
+// Accept only real JPEG/PNG/WebP images (magic bytes checked, not just the
+// claimed type) sent as a base64 data URL from the admin gallery upload.
+function parsePhotoDataUrl(value) {
+  if (!value) return null;
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=\s]+)$/.exec(String(value));
+  if (!m) return { error: 'Please choose a JPG, PNG or WebP photo.' };
+  const buf = Buffer.from(m[2], 'base64');
+  if (!buf.length) return { error: 'That photo could not be read. Please choose it again.' };
+  if (buf.length > MAX_PHOTO_BYTES) return { error: 'Photo is too large (max 5 MB). Please choose a smaller photo.' };
+  const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  const isWebp = buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
+  const ok = (m[1] === 'jpeg' && isJpeg) || (m[1] === 'png' && isPng) || (m[1] === 'webp' && isWebp);
+  if (!ok) return { error: 'That file is not a valid photo. Please choose a JPG or PNG from your gallery.' };
+  return { data: buf, type: 'image/' + m[1] };
+}
+
 function createApp(store) {
   const app = express();
   const db = store || createStore();
@@ -59,6 +78,41 @@ function createApp(store) {
     });
     if (isProd) res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     next();
+  });
+
+  function requireAdmin(req, res, next) {
+    const cookies = parseCookies(req.headers.cookie);
+    const session = verifySession(cookies[SESSION_COOKIE], sessionSecret);
+    if (!session || session.user !== adminUser) {
+      return res.status(401).json({ error: 'Please sign in again.' });
+    }
+    next();
+  }
+
+  // Project photo upload: auth first, then a larger JSON limit just for this
+  // route (base64 photo). Everything else keeps the small 32kb limit below.
+  app.post('/api/admin/projects', requireAdmin, express.json({ limit: '7mb' }), async function (req, res) {
+    const body = req.body || {};
+    const title = clean(body.title, 120);
+    const place = clean(body.place, 80);
+    const status = body.status === 'Ongoing' ? 'Ongoing' : 'Completed';
+    const imageUrl = clean(body.image_url, 500);
+    if (title.length < 2) return res.status(400).json({ error: 'Please enter a project name.' });
+    if (imageUrl && !/^https:\/\//.test(imageUrl)) {
+      return res.status(400).json({ error: 'Photo link must start with https://' });
+    }
+    const photo = parsePhotoDataUrl(body.photo_data);
+    if (photo && photo.error) return res.status(400).json({ error: photo.error });
+    try {
+      const row = await db.addProject({
+        title: title, place: place, status: status, image_url: imageUrl,
+        photo_data: photo ? photo.data : null, photo_type: photo ? photo.type : ''
+      });
+      res.status(201).json({ ok: true, project: row });
+    } catch (e) {
+      console.error('[milex] add project failed:', e.message);
+      res.status(500).json({ error: 'Could not add project.' });
+    }
   });
 
   app.use(express.json({ limit: '32kb' }));
@@ -97,15 +151,26 @@ function createApp(store) {
     }
   });
 
-  // ---- Admin auth -------------------------------------------------------
-  function requireAdmin(req, res, next) {
-    const cookies = parseCookies(req.headers.cookie);
-    const session = verifySession(cookies[SESSION_COOKIE], sessionSecret);
-    if (!session || session.user !== adminUser) {
-      return res.status(401).json({ error: 'Please sign in again.' });
+  // Uploaded project photo (stored in PostgreSQL; id never changes content).
+  app.get('/api/projects/:id/photo', async function (req, res) {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(404).send('Not found');
+    try {
+      const photo = await db.getProjectPhoto(id);
+      if (!photo) return res.status(404).send('Not found');
+      res.set({
+        'Content-Type': photo.type || 'image/jpeg',
+        'Content-Length': photo.data.length,
+        'Content-Disposition': 'inline',
+        'Cache-Control': 'public, max-age=86400, immutable'
+      });
+      res.send(photo.data);
+    } catch (e) {
+      res.status(404).send('Not found');
     }
-    next();
-  }
+  });
+
+  // ---- Admin auth -------------------------------------------------------
 
   app.post('/api/admin/login', rateLimit(10, 15 * 60 * 1000), function (req, res) {
     if (!adminHash || !sessionSecret) {
@@ -158,24 +223,6 @@ function createApp(store) {
     }
   });
 
-  app.post('/api/admin/projects', requireAdmin, async function (req, res) {
-    const body = req.body || {};
-    const title = clean(body.title, 120);
-    const place = clean(body.place, 80);
-    const status = body.status === 'Ongoing' ? 'Ongoing' : 'Completed';
-    const imageUrl = clean(body.image_url, 500);
-    if (title.length < 2) return res.status(400).json({ error: 'Please enter a project name.' });
-    if (imageUrl && !/^https:\/\//.test(imageUrl)) {
-      return res.status(400).json({ error: 'Photo link must start with https://' });
-    }
-    try {
-      const row = await db.addProject({ title: title, place: place, status: status, image_url: imageUrl });
-      res.status(201).json({ ok: true, project: row });
-    } catch (e) {
-      res.status(500).json({ error: 'Could not add project.' });
-    }
-  });
-
   app.delete('/api/admin/projects/:id', requireAdmin, async function (req, res) {
     const id = parseInt(req.params.id, 10);
     if (!id) return res.status(400).json({ error: 'Invalid project.' });
@@ -186,6 +233,16 @@ function createApp(store) {
     } catch (e) {
       res.status(500).json({ error: 'Could not delete project.' });
     }
+  });
+
+  app.use(function (err, req, res, next) {
+    if (err && err.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'Photo is too large (max 5 MB). Please choose a smaller photo.' });
+    }
+    if (err && err.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'Something went wrong. Please try again.' });
+    }
+    next(err);
   });
 
   // ---- Static site (allowlist only — never serve server files / .env) ---

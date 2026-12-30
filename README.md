@@ -32,7 +32,7 @@ RCC & Civil Work, Renovation, Turnkey Projects.
 - `POST /api/admin/login` / `POST /api/admin/logout` / `GET /api/admin/me`
 - `GET /api/admin/inquiries` — newest first
 - `PATCH /api/admin/inquiries/:id` — status: `New`, `Contacted`, `Quotation sent`, `Work received`, `Closed`
-- `POST /api/admin/projects`, `DELETE /api/admin/projects/:id` — project name, place, status, https photo link
+- `POST /api/admin/projects`, `DELETE /api/admin/projects/:id` — project name, place, status, https gallery photo upload (photo database me save hoti hai)
 - `GET /api/health`
 
 Security: CSP + security headers on every response, static files are an
@@ -119,7 +119,7 @@ GoDaddy DNS for `creativeinfo.store`. HTTPS is automatic. No code change needed.
 
 - **Site / project photos and project names** — the Projects section keeps
   clean "Photo to be added" slots until real projects are added in the admin
-  (name, place, status, https photo link). No code change needed.
+  (name, place, status, https gallery photo upload (photo database me save hoti hai)
 - **Riddhesh's photo** — the About section shows an "RP" monogram slot.
 - **Logo** — the site uses `assets/logo.svg`, a vector recreation of the
   colourful M mark, so the repo stays text-only. The original `logo.png` /
@@ -132,3 +132,6 @@ This replaces the earlier React app. `README.md`, `render.yaml` and
 are no longer used and can be deleted from the GitHub web UI
 (open each → ⋯ → Delete) so the repo matches this structure. Nothing in the
 new site reads them.
+
+
+Project photos admin se gallery upload hoti hain (preview + auto-resize max 1600px), PostgreSQL me save hoti hain, `/api/projects/:id/photo` se serve hoti hain. Photo link optional backup hai.

@@ -25,11 +25,16 @@ function createMemoryStore() {
       row.status = status;
       return row;
     },
-    async listProjects() { return projects.slice(); },
+    async listProjects() { return projects.map(publicProject); },
+    async getProjectPhoto(id) {
+      const row = projects.find(function (r) { return r.id === id; });
+      if (!row || !row.photo_data) return null;
+      return { data: row.photo_data, type: row.photo_type };
+    },
     async addProject(data) {
       const row = Object.assign({ id: nextProjectId++, created_at: new Date().toISOString() }, data);
       projects.unshift(row);
-      return row;
+      return publicProject(row);
     },
     async deleteProject(id) {
       const i = projects.findIndex(function (r) { return r.id === id; });
@@ -39,6 +44,18 @@ function createMemoryStore() {
     },
     async close() {}
   };
+}
+
+// Public shape: never leak stored photo bytes in list responses; point to
+// the photo endpoint instead (uploaded photo wins over an external link).
+function publicProject(row) {
+  const out = Object.assign({}, row);
+  const hasPhoto = !!(row.photo_data || row.has_photo);
+  delete out.photo_data;
+  delete out.photo_type;
+  delete out.has_photo;
+  if (hasPhoto) out.image_url = '/api/projects/' + row.id + '/photo';
+  return out;
 }
 
 function createPostgresStore(connectionString) {
@@ -69,8 +86,13 @@ function createPostgresStore(connectionString) {
         " place TEXT NOT NULL DEFAULT ''," +
         " status TEXT NOT NULL DEFAULT 'Completed'," +
         " image_url TEXT NOT NULL DEFAULT ''," +
+        ' photo_data BYTEA,' +
+        " photo_type TEXT NOT NULL DEFAULT ''," +
         ' created_at TIMESTAMPTZ NOT NULL DEFAULT now())'
       );
+      // Uploaded photos live in PostgreSQL (Render disk is ephemeral).
+      await pool.query('ALTER TABLE projects ADD COLUMN IF NOT EXISTS photo_data BYTEA');
+      await pool.query("ALTER TABLE projects ADD COLUMN IF NOT EXISTS photo_type TEXT NOT NULL DEFAULT ''");
     },
     async addInquiry(data) {
       const r = await pool.query(
@@ -88,15 +110,24 @@ function createPostgresStore(connectionString) {
       return r.rows[0] || null;
     },
     async listProjects() {
-      const r = await pool.query('SELECT * FROM projects ORDER BY created_at DESC, id DESC LIMIT 100');
-      return r.rows;
+      const r = await pool.query(
+        'SELECT id, title, place, status, image_url, created_at, (photo_data IS NOT NULL) AS has_photo' +
+        ' FROM projects ORDER BY created_at DESC, id DESC LIMIT 100');
+      return r.rows.map(publicProject);
+    },
+    async getProjectPhoto(id) {
+      const r = await pool.query('SELECT photo_data, photo_type FROM projects WHERE id=$1', [id]);
+      const row = r.rows[0];
+      if (!row || !row.photo_data) return null;
+      return { data: row.photo_data, type: row.photo_type };
     },
     async addProject(data) {
       const r = await pool.query(
-        'INSERT INTO projects (title, place, status, image_url) VALUES ($1,$2,$3,$4) RETURNING *',
-        [data.title, data.place, data.status, data.image_url]
+        'INSERT INTO projects (title, place, status, image_url, photo_data, photo_type) VALUES ($1,$2,$3,$4,$5,$6)' +
+        ' RETURNING id, title, place, status, image_url, created_at, (photo_data IS NOT NULL) AS has_photo',
+        [data.title, data.place, data.status, data.image_url, data.photo_data || null, data.photo_type || '']
       );
-      return r.rows[0];
+      return publicProject(r.rows[0]);
     },
     async deleteProject(id) {
       const r = await pool.query('DELETE FROM projects WHERE id=$1', [id]);

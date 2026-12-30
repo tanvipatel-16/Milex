@@ -101,6 +101,38 @@ test('inquiry submit -> admin login -> list -> status change', async function ()
   assert.strictEqual(badStatus.res.status, 400);
 });
 
+test('projects: gallery upload -> photo served -> public list -> delete', async function () {
+  // 1x1 JPEG
+  const jpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==';
+  const uploaded = await call('/api/admin/projects', {
+    method: 'POST',
+    body: JSON.stringify({ title: 'House, Gota', place: 'Ahmedabad', status: 'Ongoing', photo_data: jpeg })
+  });
+  assert.strictEqual(uploaded.res.status, 201);
+  assert.match(uploaded.data.project.image_url, /^\/api\/projects\/\d+\/photo$/);
+  assert.strictEqual(uploaded.data.project.photo_data, undefined);
+
+  const photoRes = await fetch(base + uploaded.data.project.image_url);
+  assert.strictEqual(photoRes.status, 200);
+  assert.strictEqual(photoRes.headers.get('content-type'), 'image/jpeg');
+  assert.match(photoRes.headers.get('cache-control') || '', /max-age=86400/);
+  const bytes = Buffer.from(await photoRes.arrayBuffer());
+  assert.strictEqual(bytes[0], 0xff);
+  assert.strictEqual(bytes[1], 0xd8);
+
+  // Fake image (text renamed) is rejected by magic-byte check.
+  const fake = await call('/api/admin/projects', {
+    method: 'POST',
+    body: JSON.stringify({ title: 'Fake', photo_data: 'data:image/jpeg;base64,' + Buffer.from('not a photo').toString('base64') })
+  });
+  assert.strictEqual(fake.res.status, 400);
+
+  const removedUpload = await call('/api/admin/projects/' + uploaded.data.project.id, { method: 'DELETE' });
+  assert.strictEqual(removedUpload.res.status, 200);
+  const gone = await fetch(base + uploaded.data.project.image_url);
+  assert.strictEqual(gone.status, 404);
+});
+
 test('projects: admin add -> public list -> delete', async function () {
   const created = await call('/api/admin/projects', {
     method: 'POST',
