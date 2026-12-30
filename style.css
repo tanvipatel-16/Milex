@@ -101,7 +101,7 @@ h2{font-family:var(--font-head);font-size:clamp(29px,4.6vw,44px);line-height:1.1
 .card h3{font-family:var(--font-head);font-size:20.5px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
 .card p{color:var(--muted)}
 
-/* ---------- Projects : shimmer placeholders ---------- */
+/* ---------- Projects : real photos with a soft shine ---------- */
 .projects{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
 .project-img{height:220px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-size:15px;font-weight:600;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .4s ease}
 .project:hover .project-img,.project:active .project-img{transform:scale(1.02)}

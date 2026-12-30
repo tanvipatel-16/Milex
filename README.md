@@ -115,11 +115,15 @@ When a Render custom-domain slot is free (or after upgrading): Render service �
 Settings → Custom Domains → add the domain, then add the CNAME Render shows in
 GoDaddy DNS for `creativeinfo.store`. HTTPS is automatic. No code change needed.
 
-## Placeholders still to fill (Tanvi / Riddhesh provide later)
+## Project photos
 
-- **Site / project photos and project names** — the Projects section keeps
-  clean "Photo to be added" slots until real projects are added in the admin
-  (name, place, status, https gallery photo upload (photo database me save hoti hai)
+- **Default real projects** — `projects-data.js` contains four compressed
+  Milex project photos supplied by Tanvi: Steel Structure Shed
+  (Chandkheda, Ahmedabad, Completed), Godown Shed (Gota, Ahmedabad,
+  Completed), and two Ongoing site photos shown without a name or place.
+  Projects added later in admin appear after these defaults.
+
+## Placeholders still to fill (Tanvi / Riddhesh provide later)
 - **Riddhesh's photo** — the About section shows an "RP" monogram slot.
 - **Logo** — the site uses `assets/logo.svg`, a vector recreation of the
   colourful M mark, so the repo stays text-only. The original `logo.png` /

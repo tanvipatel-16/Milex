@@ -269,7 +269,7 @@ function createApp(store) {
 
   // ---- Static site (allowlist only — never serve server files / .env) ---
   app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '7d' }));
-  ['index.html', 'admin.html', 'style.css', 'script.js'].forEach(function (file) {
+  ['index.html', 'admin.html', 'style.css', 'script.js', 'projects-data.js'].forEach(function (file) {
     app.get('/' + file, function (req, res) { res.sendFile(path.join(ROOT, file)); });
   });
   app.get('/', function (req, res) { res.sendFile(path.join(ROOT, 'index.html')); });

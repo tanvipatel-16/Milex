@@ -39,7 +39,7 @@ test('health + pages + security headers', async function () {
   assert.strictEqual(health.res.status, 200);
   assert.strictEqual(health.data.db, 'memory');
 
-  for (const page of ['/', '/admin.html', '/style.css', '/script.js', '/assets/logo.svg']) {
+  for (const page of ['/', '/admin.html', '/style.css', '/script.js', '/projects-data.js', '/assets/logo.svg']) {
     const res = await fetch(base + page);
     assert.strictEqual(res.status, 200, page);
     assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);

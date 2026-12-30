@@ -43,20 +43,24 @@ if (inquiryForm) {
   });
 }
 
-// ---------- Projects from the API (placeholders stay until real ones exist) ----------
+// ---------- Projects: real defaults first, admin-added projects appended ----------
 var projectsGrid = document.getElementById('projectsGrid');
 if (projectsGrid) {
-  api('/api/projects').then(function (data) {
-    var list = (data.projects || []).slice(0, 4);
-    if (!list.length) return; // keep clean placeholder slots
+  var defaultProjects = window.MILEX_DEFAULT_PROJECTS || [];
+  var renderPublicProjects = function (adminProjects) {
+    var list = defaultProjects.concat(adminProjects || []).slice(0, 8);
     projectsGrid.innerHTML = list.map(function (p, i) {
       var img = p.image_url
-        ? '<div class="project-img p' + (i + 1) + '"><img src="' + esc(p.image_url) + '" alt="' + esc(p.title) + '" loading="lazy"></div>'
-        : '<div class="project-img p' + (i + 1) + '"><span>Photo to be added</span></div>';
+        ? '<div class="project-img p' + ((i % 4) + 1) + '"><img src="' + esc(p.image_url) + '" alt="' + esc(p.title || 'Milex Construction project') + '" loading="lazy"></div>'
+        : '<div class="project-img p' + ((i % 4) + 1) + '" aria-hidden="true"></div>';
       var label = [p.title, p.place, p.status].filter(Boolean).join(' · ');
       return '<figure class="project reveal in">' + img + '<figcaption>' + esc(label) + '</figcaption></figure>';
     }).join('');
-  }).catch(function () { /* placeholders remain */ });
+  };
+  renderPublicProjects([]);
+  api('/api/projects').then(function (data) {
+    renderPublicProjects(data.projects || []);
+  }).catch(function () { /* real default projects remain visible */ });
 }
 
 // ---------- Admin ----------
@@ -119,7 +123,7 @@ function renderProjectsAdmin() {
       return '<tr><td data-label="Photo">' + thumb + '</td><td data-label="Project"><strong>' + esc(p.title) + '</strong></td><td data-label="Place">' + esc(p.place || '—') + '</td>'
         + '<td data-label="Status"><span class="badge">' + esc(p.status) + '</span></td>'
         + '<td data-label=""><button class="btn btn-primary btn-small" data-delete-project="' + p.id + '">Delete</button></td></tr>';
-    }).join('') : '<tr><td colspan="5" class="admin-empty">No projects added yet — the website shows placeholder slots.</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="admin-empty">No admin projects added yet — the website shows the four default Milex projects.</td></tr>';
   }).catch(function () {});
 }
 
