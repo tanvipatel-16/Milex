@@ -1,7 +1,10 @@
-# Render Blueprint: one web service (website + API) + PostgreSQL.
+# Render Blueprint: one web service only (website + API).
+# No Render database: the free plan allows only one free PostgreSQL per
+# workspace and ORDEXA already uses it, so the database is free Neon
+# PostgreSQL. Tanvi pastes the Neon connection string as DATABASE_URL
+# during Blueprint setup (sync: false), together with ADMIN_PASSWORD_HASH.
+# No secret is ever committed to GitHub.
 # Deploy: Render Dashboard -> New -> Blueprint -> select tanvipatel-16/Milex.
-# ADMIN_PASSWORD_HASH and SESSION_SECRET are asked for during setup
-# (sync: false) so no secret is ever committed to GitHub.
 services:
   - type: web
     name: milex-construction
@@ -14,18 +17,10 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: milex-db
-          property: connectionString
+        sync: false
       - key: ADMIN_USERNAME
         value: admin
       - key: ADMIN_PASSWORD_HASH
         sync: false
       - key: SESSION_SECRET
         generateValue: true
-
-databases:
-  - name: milex-db
-    plan: free
-    databaseName: milex
-    user: milex

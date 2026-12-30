@@ -1,6 +1,6 @@
 'use strict';
 // Storage layer.
-// - Production: PostgreSQL via DATABASE_URL (Render Postgres).
+// - Production: PostgreSQL via DATABASE_URL (Neon free PostgreSQL).
 // - Local preview / tests without DATABASE_URL: in-memory store.
 //   Data is lost on restart, so production refuses to start without a database.
 const STATUSES = ['New', 'Contacted', 'Quotation sent', 'Work received', 'Closed'];
@@ -43,7 +43,7 @@ function createMemoryStore() {
 
 function createPostgresStore(connectionString) {
   const { Pool } = require('pg');
-  const needsSsl = process.env.DATABASE_SSL === 'true' || /sslmode=require/.test(connectionString);
+  const needsSsl = process.env.DATABASE_SSL === 'true' || /sslmode=require/.test(connectionString) || /neon\.tech/.test(connectionString);
   const pool = new Pool({
     connectionString: connectionString,
     ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
@@ -109,7 +109,7 @@ function createPostgresStore(connectionString) {
 function createStore() {
   if (process.env.DATABASE_URL) return createPostgresStore(process.env.DATABASE_URL);
   if (process.env.NODE_ENV === 'production') {
-    throw new Error('DATABASE_URL is required in production. Attach Render PostgreSQL and set DATABASE_URL.');
+    throw new Error('DATABASE_URL is required in production. Create a free Neon PostgreSQL project and set DATABASE_URL to its connection string.');
   }
   console.warn('[milex] DATABASE_URL not set — using in-memory store (data lost on restart).');
   return createMemoryStore();
