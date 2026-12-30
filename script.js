@@ -1,0 +1,258 @@
+// Milex Construction — frontend wired to the Express API (same origin).
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function api(path, options) {
+  return fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, options || {}))
+    .then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+        return data;
+      });
+    });
+}
+
+// ---------- Website inquiry form ----------
+var inquiryForm = document.getElementById('inquiryForm');
+if (inquiryForm) {
+  inquiryForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = document.getElementById('formMsg');
+    var data = Object.fromEntries(new FormData(inquiryForm).entries());
+    if (!data.name.trim() || !data.phone.trim() || !data.build.trim()) {
+      msg.textContent = 'Please fill name, phone and what you want to build.';
+      msg.style.color = '#b3261e';
+      return;
+    }
+    var btn = inquiryForm.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    msg.style.color = '';
+    msg.textContent = 'Sending…';
+    api('/api/inquiries', { method: 'POST', body: JSON.stringify(data) })
+      .then(function () {
+        inquiryForm.reset();
+        msg.textContent = 'Thank you! Your inquiry is sent. We will call you soon. For urgent work, call 93282 00266.';
+      })
+      .catch(function (err) {
+        msg.style.color = '#b3261e';
+        msg.textContent = err.message + ' You can also call or WhatsApp 93282 00266.';
+      })
+      .finally(function () { btn.disabled = false; });
+  });
+}
+
+// ---------- Projects from the API (placeholders stay until real ones exist) ----------
+var projectsGrid = document.getElementById('projectsGrid');
+if (projectsGrid) {
+  api('/api/projects').then(function (data) {
+    var list = (data.projects || []).slice(0, 4);
+    if (!list.length) return; // keep clean placeholder slots
+    projectsGrid.innerHTML = list.map(function (p, i) {
+      var img = p.image_url
+        ? '<div class="project-img p' + (i + 1) + '"><img src="' + esc(p.image_url) + '" alt="' + esc(p.title) + '" loading="lazy"></div>'
+        : '<div class="project-img p' + (i + 1) + '"><span>Photo to be added</span></div>';
+      var label = [p.title, p.place, p.status].filter(Boolean).join(' · ');
+      return '<figure class="project reveal in">' + img + '<figcaption>' + esc(label) + '</figcaption></figure>';
+    }).join('');
+  }).catch(function () { /* placeholders remain */ });
+}
+
+// ---------- Admin ----------
+var loginForm = document.getElementById('loginForm');
+var STATUSES = ['New', 'Contacted', 'Quotation sent', 'Work received', 'Closed'];
+
+function badgeClass(s) {
+  return s === 'Contacted' ? 'badge contacted'
+    : s === 'Quotation sent' ? 'badge quotation'
+    : s === 'Work received' ? 'badge received' : 'badge';
+}
+
+function showDash() {
+  document.getElementById('loginView').hidden = true;
+  document.getElementById('dashView').hidden = false;
+  document.getElementById('logoutLink').hidden = false;
+  renderAdmin();
+  renderProjectsAdmin();
+}
+
+function renderAdmin() {
+  var msg = document.getElementById('dashMsg');
+  api('/api/admin/inquiries').then(function (data) {
+    var all = data.inquiries || [];
+    var body = document.getElementById('inqBody');
+    if (!all.length) {
+      body.innerHTML = '<tr><td colspan="6" class="admin-empty">No inquiries yet. New website inquiries will appear here.</td></tr>';
+    } else {
+      body.innerHTML = all.map(function (r) {
+        var date = r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+        var options = STATUSES.map(function (s) {
+          return '<option' + (s === r.status ? ' selected' : '') + '>' + esc(s) + '</option>';
+        }).join('');
+        return '<tr><td><strong>' + esc(r.name) + '</strong></td>'
+          + '<td><a href="tel:' + esc(String(r.phone).replace(/\s/g, '')) + '">' + esc(r.phone) + '</a></td>'
+          + '<td>' + esc(r.build) + '</td><td>' + esc(r.place || '—') + '</td><td>' + esc(date) + '</td>'
+          + '<td><span class="' + badgeClass(r.status) + '">' + esc(r.status) + '</span> '
+          + '<select class="status" data-inquiry="' + r.id + '" aria-label="Change status">' + options + '</select></td></tr>';
+      }).join('');
+    }
+    var count = function (s) { return all.filter(function (r) { return r.status === s; }).length; };
+    document.getElementById('stNew').textContent = count('New');
+    document.getElementById('stContacted').textContent = count('Contacted');
+    document.getElementById('stQuotation').textContent = count('Quotation sent');
+    document.getElementById('stReceived').textContent = count('Work received');
+    msg.textContent = '';
+  }).catch(function (err) {
+    msg.style.color = '#b3261e';
+    msg.textContent = err.message;
+  });
+}
+
+function renderProjectsAdmin() {
+  api('/api/projects').then(function (data) {
+    var list = data.projects || [];
+    var body = document.getElementById('projBody');
+    if (!body) return;
+    body.innerHTML = list.length ? list.map(function (p) {
+      return '<tr><td><strong>' + esc(p.title) + '</strong></td><td>' + esc(p.place || '—') + '</td>'
+        + '<td><span class="badge">' + esc(p.status) + '</span></td>'
+        + '<td><button class="btn btn-primary btn-small" data-delete-project="' + p.id + '">Delete</button></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="admin-empty">No projects added yet — the website shows placeholder slots.</td></tr>';
+  }).catch(function () {});
+}
+
+if (loginForm) {
+  // Already signed in? Go straight to the dashboard.
+  api('/api/admin/me').then(showDash).catch(function () {});
+
+  loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = document.getElementById('loginMsg');
+    msg.style.color = '';
+    msg.textContent = 'Signing in…';
+    api('/api/admin/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: document.getElementById('loginUser').value.trim(),
+        password: document.getElementById('loginPass').value
+      })
+    }).then(function () {
+      msg.textContent = '';
+      showDash();
+    }).catch(function (err) {
+      msg.style.color = '#b3261e';
+      msg.textContent = err.message;
+    });
+  });
+
+  document.getElementById('logoutLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    api('/api/admin/logout', { method: 'POST' }).finally(function () { location.reload(); });
+  });
+
+  document.getElementById('inqBody').addEventListener('change', function (e) {
+    var select = e.target.closest('select[data-inquiry]');
+    if (!select) return;
+    var msg = document.getElementById('dashMsg');
+    api('/api/admin/inquiries/' + select.getAttribute('data-inquiry'), {
+      method: 'PATCH',
+      body: JSON.stringify({ status: select.value })
+    }).then(function () {
+      msg.style.color = '';
+      msg.textContent = 'Status saved.';
+      renderAdmin();
+    }).catch(function (err) {
+      msg.style.color = '#b3261e';
+      msg.textContent = err.message;
+      renderAdmin();
+    });
+  });
+
+  document.getElementById('projectForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = document.getElementById('projMsg');
+    api('/api/admin/projects', {
+      method: 'POST',
+      body: JSON.stringify({
+        title: document.getElementById('projTitle').value.trim(),
+        place: document.getElementById('projPlace').value.trim(),
+        status: document.getElementById('projStatus').value,
+        image_url: document.getElementById('projImage').value.trim()
+      })
+    }).then(function () {
+      e.target.reset();
+      msg.style.color = '';
+      msg.textContent = 'Project added — it is now on the website.';
+      renderProjectsAdmin();
+    }).catch(function (err) {
+      msg.style.color = '#b3261e';
+      msg.textContent = err.message;
+    });
+  });
+
+  document.getElementById('projBody').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-delete-project]');
+    if (!btn) return;
+    api('/api/admin/projects/' + btn.getAttribute('data-delete-project'), { method: 'DELETE' })
+      .then(renderProjectsAdmin)
+      .catch(function (err) { document.getElementById('projMsg').textContent = err.message; });
+  });
+}
+
+// ---------- Premium animations ----------
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Scroll reveal
+  var revealEls = document.querySelectorAll('.reveal');
+  if (reduced || !('IntersectionObserver' in window)) {
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, {threshold: 0.12, rootMargin: '0px 0px -40px 0px'});
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+
+  // Animated counters (honest numbers only: 3 cities, 5 services)
+  document.querySelectorAll('.count').forEach(function(el){
+    var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+    if (reduced) { el.textContent = target; return; }
+    var start = null, dur = 1300, delay = 1150;
+    function tick(ts){
+      if (!start) start = ts;
+      var t = Math.min((ts - start) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    setTimeout(function(){ requestAnimationFrame(tick); }, delay);
+  });
+
+  // Header shrink + sticky bar slide-up + steps progress
+  var topbar = document.getElementById('topbar');
+  var sticky = document.getElementById('stickyBar');
+  var stepsWrap = document.querySelector('.steps-wrap');
+  var stepsProgress = document.getElementById('stepsProgress');
+  var ticking = false;
+  function onScroll(){
+    var y = window.scrollY || 0;
+    if (topbar) topbar.classList.toggle('shrunk', y > 60);
+    if (sticky) sticky.classList.toggle('show', y > 320);
+    if (stepsWrap && stepsProgress) {
+      var r = stepsWrap.getBoundingClientRect();
+      var vh = window.innerHeight || 1;
+      var p = Math.max(0, Math.min(1, (vh * 0.85 - r.top) / Math.max(r.height, 1)));
+      if (window.innerWidth > 860) { stepsProgress.style.width = (p * 100) + '%'; stepsProgress.style.height = '100%'; }
+      else { stepsProgress.style.height = (p * 100) + '%'; stepsProgress.style.width = '100%'; }
+    }
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, {passive: true});
+  onScroll();
+  if (sticky && reduced) sticky.classList.add('show');
+})();

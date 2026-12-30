@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Milex Construction logo">
+  <rect width="512" height="512" fill="#ffffff"/>
+  <!-- Colourful M mark, recreated from the original Milex logo -->
+  <g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M168 318 V142 L216 178" stroke="#f28c13"/>
+    <path d="M168 338 L292 232" stroke="#e01e26"/>
+    <path d="M216 262 L344 132" stroke="#0a9b8e"/>
+    <path d="M344 132 V318 L306 288" stroke="#0aa64a"/>
+  </g>
+  <text x="256" y="408" text-anchor="middle" font-family="Sora, Arial, sans-serif" font-size="44" font-weight="600" letter-spacing="10" fill="#14181d">MILEX</text>
+  <text x="256" y="450" text-anchor="middle" font-family="Sora, Arial, sans-serif" font-size="30" font-weight="500" letter-spacing="7" fill="#14181d">CONSTRUCTION</text>
+  <text x="256" y="484" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" letter-spacing="5" fill="#14181d">WE MAKE A QUALITY</text>
+</svg>

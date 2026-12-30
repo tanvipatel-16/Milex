@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milex Admin — Inquiries</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><img class="brand-logo" src="assets/logo.svg" alt="Milex Construction logo"><span class="brand-text">MILEX <span>ADMIN</span></span></a>
+  <nav class="nav"><a href="index.html">← Website</a><a href="#" id="logoutLink" hidden>Sign out</a></nav>
+</header>
+
+<div class="admin-wrap" id="loginView">
+  <div class="login-card">
+    <h1>Milex admin login</h1>
+    <p>Only the Milex team can sign in. Customer inquiries from the website appear here.</p>
+    <form class="form" id="loginForm" style="border:0;padding:0">
+      <label>Username<input id="loginUser" placeholder="Enter your username" autocomplete="username" required></label>
+      <label>Password<input id="loginPass" type="password" placeholder="Enter your password" autocomplete="current-password" required></label>
+      <button class="btn btn-primary btn-full" type="submit">Sign in</button>
+      <p class="form-msg" id="loginMsg" role="status"></p>
+    </form>
+  </div>
+</div>
+
+<div class="admin-wrap" id="dashView" hidden>
+  <p class="label">Admin · For the Milex team</p>
+  <h2 style="margin-bottom:8px">Customer inquiries</h2>
+  <p class="note" style="margin:0 0 8px">Inquiries sent from the website form appear here, newest first. Change a status and it saves at once.</p>
+  <div class="stats">
+    <div class="stat"><strong id="stNew">0</strong><span>New</span></div>
+    <div class="stat"><strong id="stContacted">0</strong><span>Contacted</span></div>
+    <div class="stat"><strong id="stQuotation">0</strong><span>Quotation sent</span></div>
+    <div class="stat"><strong id="stReceived">0</strong><span>Work received</span></div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Phone</th><th>What to build</th><th>Place</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody id="inqBody"></tbody>
+    </table>
+  </div>
+  <p class="form-msg" id="dashMsg" role="status"></p>
+
+  <h2 style="margin:44px 0 8px">Project photos</h2>
+  <p class="note" style="margin:0 0 16px">Add a project with its place name, status and an https photo link. It appears in the Projects section of the website. Until real photos are added, the website keeps its clean placeholder slots.</p>
+  <form class="form" id="projectForm" style="border:0;padding:0;max-width:520px">
+    <label>Project name<input id="projTitle" placeholder="e.g. Godown, Gota" required></label>
+    <label>Place<input id="projPlace" placeholder="Ahmedabad, Gandhinagar, Himatnagar…"></label>
+    <label>Status
+      <select id="projStatus" class="status">
+        <option>Completed</option>
+        <option>Ongoing</option>
+      </select>
+    </label>
+    <label>Photo link (https)<input id="projImage" placeholder="https://…" inputmode="url"></label>
+    <button class="btn btn-primary" type="submit">Add project</button>
+    <p class="form-msg" id="projMsg" role="status"></p>
+  </form>
+  <div class="table-wrap" style="margin-top:20px">
+    <table>
+      <thead><tr><th>Project</th><th>Place</th><th>Status</th><th></th></tr></thead>
+      <tbody id="projBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

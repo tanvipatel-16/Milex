@@ -1,190 +1,119 @@
-# Milex Construction — Full-Stack Website
+# Milex Construction — Website
 
-**Tagline:** *We Make a Quality*
-**Director:** Riddhesh Patel
-**Service Areas:** Ahmedabad, Gandhinagar, Himatnagar (Gujarat, India)
-**Phone / WhatsApp:** +91 93282 00266
-**Email:** infomilexconstruction@gmail.com
-**Address:** G.M. Business Hub, Opp. Dwarkesh Apts, Gota, Ahmedabad, Gujarat - 382481
-**Instagram:** [@milex.construction](https://www.instagram.com/milex.construction/)
+**WE MAKE A QUALITY** · Turnkey houses, godowns and commercial buildings in
+Ahmedabad, Gandhinagar and Himatnagar.
 
-A clean, secure, mobile-first, QA-friendly full-stack web application built with:
-- **Frontend:** React (Vite) + Tailwind CSS + React Router
-- **Backend:** Node.js + Express REST API + Zod validation + Multer + Helmet + CORS + CSRF + Rate Limiting
-- **Database:** PostgreSQL with SQL migrations & seed script
-- **Auth:** JWT in HttpOnly cookie + bcrypt password hashing + 5-attempt account lockout
-- **Testing:** Jest + Supertest API test suite + comprehensive QA test plan (`TESTING.md`)
-- **Deployment:** Ready for GitHub + one-click Render Blueprint (`render.yaml`)
+- Director: **Riddhesh Patel**
+- Phone / WhatsApp: **+91 93282 00266**
+- Email: infomilexconstruction@gmail.com
+- Instagram: [@milex.construction](https://instagram.com/milex.construction)
+- Office: G.M. Business Hub, Opp. Dwarkesh Apartments, Gota, Ahmedabad, Gujarat - 382481
 
----
+## What this is
 
-## Project Structure
+One small Node.js app that serves everything:
 
-```
-milex-construction/
-├── .gitignore
-├── render.yaml                  # Render Blueprint (PostgreSQL + API + Static Site)
-├── README.md                    # Setup & deployment guide
-├── TESTING.md                   # QA test runner guide & manual/automated test cases
-├── backend/
-│   ├── .env.example             # Copy to .env (never commit .env!)
-│   ├── package.json
-│   ├── jest.config.js
-│   ├── migrations/
-│   │   ├── 001_init.sql         # PostgreSQL schema
-│   │   └── runMigrations.js     # Migration runner
-│   ├── seeds/
-│   │   └── seed.js              # Seeds admin user (from env) + 6 placeholder projects
-│   ├── uploads/                 # Runtime project uploads (ignored by Git)
-│   ├── src/
-│   │   ├── server.js
-│   │   ├── app.js
-│   │   ├── config/              # env.js, db.js
-│   │   ├── middleware/          # auth, csrf, errorHandler, httpsRedirect, rateLimiters, upload
-│   │   ├── routes/              # health, auth, inquiry, project
-│   │   ├── controllers/         # auth, inquiry, project
-│   │   ├── validators/          # Zod schemas
-│   │   └── utils/               # sanitize, csv, fileSignature
-│   └── tests/                   # Jest + Supertest tests
-└── frontend/
-    ├── .env.example             # Copy to .env
-    ├── index.html
-    ├── package.json
-    ├── vite.config.js
-    ├── tailwind.config.js
-    ├── postcss.config.js
-    ├── public/
-    │   ├── favicon.svg
-    │   ├── robots.txt           # Disallows /admin and /api/
-    │   ├── sitemap.xml
-    │   └── images/              # Clearly marked placeholder SVGs + README_REPLACE_PHOTOS.md
-    └── src/
-        ├── main.jsx
-        ├── index.css
-        ├── App.jsx
-        ├── config/company.js    # Centralized company & services data
-        ├── services/api.js      # Fetch client with cookie auth & CSRF token handling
-        ├── components/          # Layout, Navbar, Footer, SEO, InquiryForm, Lightbox, etc.
-        └── pages/               # Home, About, Services, Gallery, Contact, Terms, Privacy, 404, Admin
-```
+| Part | File(s) |
+|---|---|
+| Public website (approved design) | `index.html`, `style.css`, `script.js`, `assets/logo.svg`, `assets/favicon.svg` |
+| Admin dashboard | `admin.html` (login → inquiries → status → project photos) |
+| Server / API | `server.js` (Express) |
+| Database layer | `db.js` (PostgreSQL in production, in-memory for local preview) |
+| Admin auth | `auth.js` (scrypt password hash + signed HttpOnly session cookie) |
+| Tests | `test/api.test.js` |
 
----
+Services shown on the site: Residential Construction, Commercial Construction,
+RCC & Civil Work, Renovation, Turnkey Projects.
 
-## Database Schema (PostgreSQL)
+### API
 
-Defined in `backend/migrations/001_init.sql`:
-- `schema_migrations`: tracks applied SQL migration files
-- `admins`: `id`, `email` (unique), `name`, `password_hash`, `role`, `failed_login_attempts`, `locked_until`, `last_login_at`, `created_at`, `updated_at`
-- `inquiries`: `id`, `name`, `mobile` (`CHECK ~ '^[6-9][0-9]{9}$'`), `work_type`, `location`, `message`, `is_read`, `read_at`, `ip_address`, `created_at`
-- `projects`: `id`, `title`, `category` (`CHECK IN ('House','Godown','Commercial')`), `location`, `description`, `completion_year`, `area_sqft`, `image_url`, `image_filename`, `is_placeholder`, `created_at`, `updated_at`
+- `POST /api/inquiries` — public inquiry form (validated, honeypot, rate-limited 5 / 15 min / IP)
+- `GET /api/projects` — public project list for the Projects section
+- `POST /api/admin/login` / `POST /api/admin/logout` / `GET /api/admin/me`
+- `GET /api/admin/inquiries` — newest first
+- `PATCH /api/admin/inquiries/:id` — status: `New`, `Contacted`, `Quotation sent`, `Work received`, `Closed`
+- `POST /api/admin/projects`, `DELETE /api/admin/projects/:id` — project name, place, status, https photo link
+- `GET /api/health`
 
----
+Security: CSP + security headers on every response, static files are an
+allowlist (server files and env are never served), login rate-limited,
+password stored only as a scrypt hash in an environment variable.
 
-## Local Development Setup
+## Run locally
 
-### Prerequisites
-- **Node.js 18+ (20 LTS recommended)** and `npm`
-- **PostgreSQL 14+** running locally (or a free cloud PostgreSQL URL)
-
-### 1. Backend Setup
 ```bash
-cd backend
 npm install
-cp .env.example .env
+npm start          # http://localhost:3000  (in-memory store, no database needed)
+npm test           # full flow: inquiry -> login -> list -> status change
 ```
-Edit `backend/.env` and set:
-- `DATABASE_URL` (your PostgreSQL connection string)
-- `JWT_SECRET` (generate with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
-- `CSRF_SECRET` (generate a **different** random string)
-- `ADMIN_EMAIL` and `ADMIN_PASSWORD` (min 10 characters, used only by seed script)
 
-Run migrations and seed data:
+For local admin login, set the env vars from `.env.example` first
+(`ADMIN_PASSWORD_HASH`, `SESSION_SECRET`). Without `DATABASE_URL` the app uses
+an in-memory store and data is lost on restart — that is only for preview.
+In production (`NODE_ENV=production`) the app refuses to start without
+`DATABASE_URL`, so real inquiries can never be silently lost.
+
+## Admin password (Tanvi chooses it)
+
+The password is never written in code or GitHub. Only its hash goes into Render:
+
 ```bash
-npm run migrate
-npm run seed
-npm run dev
+npm run hash-password    # type the chosen password, copy the printed hash
 ```
-The API runs at `http://localhost:5000`. Health check: `http://localhost:5000/api/health`.
 
-### 2. Frontend Setup
-In a new terminal:
-```bash
-cd frontend
-npm install
-cp .env.example .env
-npm run dev
-```
-Open `http://localhost:5173`.
-- Hidden admin login route: `http://localhost:5173/admin/login` (not linked in navbar/footer and disallowed in `robots.txt`).
+Paste that hash as `ADMIN_PASSWORD_HASH` in Render. Username defaults to
+`admin` (`ADMIN_USERNAME` can change it). To change the password later,
+generate a new hash, update the env var, and Render restarts the service.
 
-### 3. Run Backend Automated Tests
-```bash
-cd backend
-npm test
-```
-See [TESTING.md](./TESTING.md) for the complete QA test checklist.
+## Deploy on Render (recommended path)
 
----
+Render's custom domains are currently full (2/2 used by CookedGPT and ORDEXA),
+so **deploy this as a single Render web service serving both the website and
+the backend, on its free `*.onrender.com` subdomain first**
+(e.g. `milex-construction.onrender.com`). Add a custom domain later when a
+slot frees up or on a paid plan. Splitting the frontend to Vercel/Netlify for
+`milex.creativeinfo.store` is possible, but it means CORS, a separate API URL
+in the frontend, and two deploys to maintain — not worth it for launch.
 
-## Replacing Placeholder Photos
+Steps:
 
-All starter visuals in `frontend/public/images/` are lightweight SVG placeholders clearly marked **PLACEHOLDER PHOTO**. See `frontend/public/images/README_REPLACE_PHOTOS.md` for dimensions and replacement instructions. Gallery project photos can also be uploaded directly through `/admin` (JPG, PNG, or WEBP, max 5 MB).
+1. Render Dashboard → **New → Blueprint** → connect `tanvipatel-16/Milex`.
+   `render.yaml` creates the web service **and** the free PostgreSQL database,
+   and wires `DATABASE_URL` automatically.
+2. When Render asks for `ADMIN_PASSWORD_HASH`, paste the hash from
+   `npm run hash-password`. `SESSION_SECRET` is generated by Render.
+3. Deploy. Open the `onrender.com` URL, send a test inquiry from the form,
+   then sign in at `/admin.html` and check it appears. Change its status.
+4. Note: free Render services sleep when idle (first visit can take ~30–60s)
+   and free Postgres has an expiry/usage limit — check the database page in
+   Render and upgrade before it expires if inquiries matter by then.
 
----
+Manual alternative (no Blueprint): create a Render PostgreSQL database, then a
+Web Service from this repo with build `npm install`, start `npm start`, and set
+`DATABASE_URL` (Internal Database URL), `NODE_ENV=production`,
+`ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET` (see `.env.example`).
+Tables are created automatically on first start.
 
-## Security Checklist Implemented
-- Helmet headers + strict Content-Security-Policy (`frame-ancestors 'none'`, `object-src 'none'`)
-- Strict CORS restricted to `FRONTEND_URL`
-- Zod input validation + HTML tag stripping/sanitization on every endpoint
-- Parameterized SQL queries (`$1, $2, ...`) — no string interpolation
-- Double-submit HMAC-signed CSRF protection (`X-CSRF-Token` header + HttpOnly cookie) for all state-changing admin routes
-- Rate limiting: inquiries max **5/hour per IP**; login rate-limited + **5-attempt account lockout** (15 minutes)
-- Passwords hashed with `bcrypt` (cost 12); all secrets read from environment variables only
-- Production HTTPS enforcement (`x-forwarded-proto` redirect/reject) + HSTS + `Secure` HttpOnly cookies
-- Image uploads restricted to JPG/PNG/WEBP, max 5 MB, **magic-byte signature verification**, and random UUID filenames
-- CSV formula-injection neutralization on inquiry export (`=`, `+`, `-`, `@` prefixed with `'`)
-- `/admin` hidden from public navigation, footer, sitemap, and disallowed in `robots.txt`
+### Custom domain later
 
----
+When a Render custom-domain slot is free (or after upgrading): Render service →
+Settings → Custom Domains → add the domain, then add the CNAME Render shows in
+GoDaddy DNS for `creativeinfo.store`. HTTPS is automatic. No code change needed.
 
-## Deploying to Render (Free Tier Blueprint)
+## Placeholders still to fill (Tanvi / Riddhesh provide later)
 
-> **Important note on paid services:** `render.yaml` is configured for Render's **free** plan.
-> Note two free-tier limitations before paying for anything:
-> 1. Render Free PostgreSQL databases expire after 30 days (upgrade only if you approve a paid plan, or switch to a free-tier DB host).
-> 2. Uploaded image files in `backend/uploads/` on Render's free web service filesystem are **ephemeral** (cleared on restart/redeploy). Before upgrading to a paid Render Persistent Disk, consider a free-tier object storage provider (e.g., Cloudinary or Cloudflare R2).
+- **Site / project photos and project names** — the Projects section keeps
+  clean "Photo to be added" slots until real projects are added in the admin
+  (name, place, status, https photo link). No code change needed.
+- **Riddhesh's photo** — the About section shows an "RP" monogram slot.
+- **Logo** — the site uses `assets/logo.svg`, a vector recreation of the
+  colourful M mark, so the repo stays text-only. The original `logo.png` /
+  `favicon.png` are kept locally and git-ignored; swap them in later if wanted.
 
-### Step-by-step Deploy
-1. **Push to GitHub**
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit: Milex Construction full-stack website"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/milex-construction.git
-   git push -u origin main
-   ```
-   Confirm `.env` is **not** committed (`git status` should never show `.env`).
+## Old files in this repo
 
-2. **Deploy via Render Blueprint**
-   - Log in to [Render](https://render.com) → **New +** → **Blueprint**.
-   - Connect your `milex-construction` GitHub repository.
-   - Render detects `render.yaml` and creates:
-     - `milex-construction-db` (PostgreSQL, free plan — **expires 30 days after creation, then 14-day grace period**)
-     - `milex-construction-api` (Node Web Service, runs `npm run migrate && npm start` on free plan because `preDeployCommand` is paid-only)
-     - `milex-construction-web` (Static Site)
-   - Fill in `ADMIN_EMAIL` and `ADMIN_PASSWORD` when prompted.
-
-3. **Update URLs & Seed Admin**
-   - Confirm `FRONTEND_URL` on the API service matches your exact Static Site URL (e.g., `https://milex-construction-web.onrender.com`).
-   - Confirm `VITE_API_URL` and `VITE_SITE_URL` on the Static Site match your deployed API and Static Site URLs (redeploy static site after editing env vars).
-   - Update `frontend/public/robots.txt` and `frontend/public/sitemap.xml` with your final domain.
-   - Run the seed script once from the API service **Shell** tab:
-     ```bash
-     npm run seed
-     ```
-   - Verify `https://<your-api>.onrender.com/api/health` returns `{"status":"ok","database":"connected"}`.
-   - Open `https://<your-web>.onrender.com/admin/login` and log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
-
-4. **Safari / Strict Browser First-Party Cookies Tip**
-   If cross-subdomain cookies (`*.onrender.com`) are blocked by a visitor's strict privacy browser settings, uncomment the `/api/*` and `/uploads/*` rewrite rules in `render.yaml`, set `VITE_API_URL=""` (empty), and set `COOKIE_SAMESITE=lax`. That makes cookies 100% first-party.
+This replaces the earlier React app. `README.md`, `render.yaml` and
+`.gitignore` are overwritten; the old `backend/`, `frontend/` and `TESTING.md`
+are no longer used and can be deleted from the GitHub web UI
+(open each → ⋯ → Delete) so the repo matches this structure. Nothing in the
+new site reads them.
