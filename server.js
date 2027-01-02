@@ -70,6 +70,9 @@ function createApp(store) {
         "font-src 'self' https://fonts.gstatic.com",
         "img-src 'self' data: https:",
         "connect-src 'self'",
+        "object-src 'none'",
+        "manifest-src 'self'",
+        "worker-src 'self'",
         "frame-ancestors 'none'",
         "base-uri 'self'",
         "form-action 'self'"
@@ -267,9 +270,28 @@ function createApp(store) {
     next(err);
   });
 
+  // SEO: robots, sitemap, share image (first project photo from projects-data.js)
+  const SITE_URL = (process.env.SITE_URL || 'https://milex-construction.onrender.com').replace(/\/$/, '');
+  app.get('/robots.txt', function (req, res) {
+    res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: ' + SITE_URL + '/sitemap.xml\n');
+  });
+  app.get('/sitemap.xml', function (req, res) {
+    const pages = ['', 'contact.html', 'privacy.html', 'terms.html'];
+    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      pages.map(function (p) { return '  <url><loc>' + SITE_URL + '/' + p + '</loc></url>\n'; }).join('') + '</urlset>\n');
+  });
+  let ogImage = null;
+  app.get('/og-image.jpg', function (req, res) {
+    try {
+      if (!ogImage) ogImage = Buffer.from(require('./og-image.js'), 'base64');
+      res.set({ 'Content-Type': 'image/jpeg', 'Content-Length': ogImage.length, 'Cache-Control': 'public, max-age=86400' });
+      res.send(ogImage);
+    } catch (e) { res.status(404).send('Not found'); }
+  });
+
   // ---- Static site (allowlist only — never serve server files / .env) ---
   app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '7d' }));
-  ['index.html', 'admin.html', 'style.css', 'script.js', 'projects-data.js'].forEach(function (file) {
+  ['index.html', 'admin.html', 'contact.html', 'privacy.html', 'terms.html', 'style.css', 'script.js', 'projects-data.js', 'robots.txt', 'sitemap.xml'].forEach(function (file) {
     app.get('/' + file, function (req, res) { res.sendFile(path.join(ROOT, file)); });
   });
   app.get('/', function (req, res) { res.sendFile(path.join(ROOT, 'index.html')); });

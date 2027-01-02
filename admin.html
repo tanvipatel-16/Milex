@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'">
 <title>Milex Admin — Inquiries</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -22,8 +23,8 @@
     <h1>Milex admin login</h1>
     <p>Only the Milex team can sign in. Customer inquiries from the website appear here.</p>
     <form class="form" id="loginForm" style="border:0;padding:0">
-      <label>Username<input id="loginUser" placeholder="Enter your username" autocomplete="username" required></label>
-      <label>Password<input id="loginPass" type="password" placeholder="Enter your password" autocomplete="current-password" required></label>
+      <label for="loginUser">Username<input id="loginUser" placeholder="Enter your username" autocomplete="username" required></label>
+      <label for="loginPass">Password<input id="loginPass" type="password" placeholder="Enter your password" autocomplete="current-password" required></label>
       <button class="btn btn-primary btn-full" type="submit">Sign in</button>
       <p class="form-msg" id="loginMsg" role="status"></p>
     </form>
@@ -52,17 +53,17 @@
   <p class="note" style="margin:0 0 16px">Add a project with its place name and status, and choose a photo from your gallery. It appears after the four default Milex projects in the Projects section of the website.</p>
   <form class="form project-form" id="projectForm">
     <div class="pf-fields">
-      <label>Project name<input id="projTitle" placeholder="e.g. Godown, Gota" required></label>
-      <label>Place<input id="projPlace" placeholder="Ahmedabad, Gandhinagar, Himatnagar…"></label>
-      <label>Status
+      <label for="projTitle">Project name<input id="projTitle" placeholder="e.g. Godown, Gota" required></label>
+      <label for="projPlace">Place<input id="projPlace" placeholder="Ahmedabad, Gandhinagar, Himatnagar…"></label>
+      <label for="projStatus">Status
         <select id="projStatus" class="status">
           <option>Completed</option>
           <option>Ongoing</option>
         </select>
       </label>
-      <label class="optional-link">Photo link (optional, sirf agar photo upload na ho)<input id="projImage" placeholder="https://…" inputmode="url"></label>
+      <label class="optional-link" for="projImage">Photo link (optional, sirf agar photo upload na ho)<input id="projImage" placeholder="https://…" inputmode="url"></label>
     </div>
-    <label class="pf-photo">Project photo
+    <label class="pf-photo" for="projPhoto">Project photo
       <span class="upload-box" id="uploadBox">
         <input id="projPhoto" type="file" accept="image/*" hidden>
         <img id="projPreview" alt="Chosen project photo preview" hidden>

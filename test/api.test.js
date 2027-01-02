@@ -161,3 +161,53 @@ test('security: malformed cookie and cross-origin admin request do not crash', a
   });
   assert.strictEqual(cross.status, 403);
 });
+
+test('SEO: robots, sitemap, og image, meta tags', async function () {
+  const robots = await fetch(base + '/robots.txt');
+  assert.strictEqual(robots.status, 200);
+  assert.match(await robots.text(), /Sitemap: https:\/\/milex-construction\.onrender\.com\/sitemap\.xml/);
+  const sitemap = await fetch(base + '/sitemap.xml');
+  assert.strictEqual(sitemap.status, 200);
+  assert.match(await sitemap.text(), /<loc>https:\/\/milex-construction\.onrender\.com\/<\/loc>/);
+  const og = await fetch(base + '/og-image.jpg');
+  assert.strictEqual(og.status, 200);
+  assert.match(og.headers.get('content-type') || '', /image\/jpeg/);
+  const home = await (await fetch(base + '/')).text();
+  for (const tag of ['rel="canonical"', 'property="og:title"', 'name="twitter:card"', 'application/ld+json', 'GeneralContractor']) {
+    assert.ok(home.includes(tag), tag);
+  }
+});
+
+test('audit: meta, labels, policy pages, og image', async function () {
+  const html = await (await fetch(base + '/')).text();
+  const desc = html.match(/<meta name="description" content="([^"]+)">/)[1];
+  assert.ok(desc.length >= 50 && desc.length <= 170, 'meta description length ' + desc.length);
+  assert.match(html, /http-equiv="Content-Security-Policy"/);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:image:width" content="1200"/);
+  assert.match(html, /property="og:image:height" content="630"/);
+  for (const id of ['inq-name', 'inq-phone', 'inq-build', 'inq-place']) {
+    assert.match(html, new RegExp('<label for="' + id + '">'));
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  for (const page of ['/contact.html', '/privacy.html', '/terms.html']) {
+    const res = await fetch(base + page);
+    assert.strictEqual(res.status, 200, page);
+    assert.match(res.headers.get('content-security-policy') || '', /object-src 'none'/);
+    assert.match(html, new RegExp('href="' + page.slice(1) + '"'));
+  }
+  const og = await fetch(base + '/og-image.jpg');
+  assert.strictEqual(og.status, 200);
+  assert.match(og.headers.get('content-type') || '', /image\/jpeg/);
+  const buf = Buffer.from(await og.arrayBuffer());
+  // JPEG SOF0 dimensions
+  let dims = null;
+  for (let i = 2; i < buf.length - 9; i++) {
+    if (buf[i] === 0xff && (buf[i + 1] === 0xc0 || buf[i + 1] === 0xc2)) {
+      dims = [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)]; break;
+    }
+  }
+  assert.deepStrictEqual(dims, [1200, 630]);
+  const sm = await (await fetch(base + '/sitemap.xml')).text();
+  assert.match(sm, /privacy\.html/);
+});
